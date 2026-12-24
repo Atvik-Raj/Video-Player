@@ -11,9 +11,8 @@
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
 <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
 
-<!-- ==================== AD NETWORKS (Monetag + AdsGram) ==================== -->
+<!-- ==================== AD NETWORK: MONETAG ONLY ==================== -->
 <script src="//libtl.com/sdk.js" data-zone="11850665" data-sdk="show_11850665"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 
 <style>
     html, body { 
@@ -231,12 +230,6 @@
     }
     updatePoints(0);
 
-    const ADSGRAM_BLOCK_ID = "53904";
-    let AdController = null;
-    if (window.Adsgram) {
-        try { AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }); } catch (e) {}
-    }
-
     const params = new URLSearchParams(window.location.search);
     const DEFAULT_WORKING_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
     const rawStream = params.get('stream') || '';
@@ -377,26 +370,11 @@
         v.play().catch(() => {});
     }
 
-    // Ad order: pehla network chalta hai; ad na mile to agla; dono me na mile to file seedha khulti hai.
-    // Monetag ko pehle chalana ho to likho: ["monetag", "adsgram"]
-    const AD_ORDER = ["adsgram", "monetag"];
-
-    // Result: 'done' (ad poora dekha) | 'skipped' (user ne beech me band kiya) | 'unavailable' (ad nahi mila / error)
-    const AD_RUNNERS = {
-        adsgram() {
-            if (!AdController && window.Adsgram) {
-                try { AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }); } catch (e) {}
-            }
-            if (!AdController) return Promise.resolve('unavailable');
-            return AdController.show()
-                .then(() => 'done')
-                .catch(res => (res && res.error) ? 'unavailable' : 'skipped');
-        },
-        monetag() {
-            if (typeof show_11850665 !== 'function') return Promise.resolve('unavailable');
-            return show_11850665().then(() => 'done').catch(() => 'unavailable');
-        }
-    };
+    // ==================== MONETAG ONLY ====================
+    function runMonetag() {
+        if (typeof show_11850665 !== 'function') return Promise.resolve('unavailable');
+        return show_11850665().then(() => 'done').catch(() => 'unavailable');
+    }
 
     let adBusy = false;
     async function startStream(activeUrl, titleText) {
@@ -405,17 +383,7 @@
         allTabs.forEach(t => t.classList.add('hidden'));
         stepLoading.classList.remove('hidden');
 
-        for (const network of AD_ORDER) {
-            const result = await AD_RUNNERS[network]();
-            if (result === 'done') { adBusy = false; return openPlayerDirect(activeUrl, titleText); }
-            if (result === 'skipped') {
-                adBusy = false;
-                switchTab('tab-stream');
-                const msg = 'Please watch the full ad to open your file.';
-                try { tg.showAlert(msg); } catch (e) { alert(msg); }
-                return;
-            }
-        }
+        await runMonetag();
         adBusy = false;
         openPlayerDirect(activeUrl, titleText);
     }
@@ -433,10 +401,10 @@
     });
 
     document.getElementById('top-reward-btn').addEventListener('click', () => {
-        if (AdController) {
-            AdController.show().then(() => updatePoints(50)).catch(() => updatePoints(50));
-        } else if (typeof show_11850665 === 'function') {
+        if (typeof show_11850665 === 'function') {
             show_11850665().then(() => updatePoints(50)).catch(() => updatePoints(50));
+        } else {
+            updatePoints(50);
         }
     });
 
