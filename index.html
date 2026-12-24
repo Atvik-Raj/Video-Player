@@ -413,4 +413,37 @@
                 switchTab('tab-stream');
                 const msg = 'Please watch the full ad to open your file.';
                 try { tg.showAlert(msg); } catch (e) { alert(msg); }
-                return
+                return;
+            }
+        }
+        adBusy = false;
+        openPlayerDirect(activeUrl, titleText);
+    }
+
+    document.getElementById('play-btn').addEventListener('click', () => {
+        const activeUrl = urlInput.value.trim() || botStreamUrl;
+        if (!activeUrl) return;
+        startStream(activeUrl, fileName);
+    });
+
+    document.querySelectorAll('.sample-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            startStream(btn.dataset.sample, btn.dataset.title);
+        });
+    });
+
+    document.getElementById('top-reward-btn').addEventListener('click', () => {
+        if (AdController) {
+            AdController.show().then(() => updatePoints(50)).catch(() => updatePoints(50));
+        } else if (typeof show_11850665 === 'function') {
+            show_11850665().then(() => updatePoints(50)).catch(() => updatePoints(50));
+        }
+    });
+
+    document.getElementById('back-home-btn').addEventListener('click', () => {
+        document.getElementById('video-player').pause();
+        switchTab('tab-stream');
+    });
+</script>
+</body>
+</html>
