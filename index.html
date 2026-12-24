@@ -3,261 +3,414 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Nexa Player</title>
+<title>Nexa Cloud Media Suite</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 
-<!-- Plyr (video player skin) -->
+<!-- Plyr (Video Player Skin) -->
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
 <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
 
-<!-- Ad SDKs: AdsGram + Monetag -->
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<!-- ==================== AD NETWORKS (Monetag + AdsGram) ==================== -->
 <script src="//libtl.com/sdk.js" data-zone="11850665" data-sdk="show_11850665"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 
 <style>
-    html, body { background:#0c0807; color:#fff; min-height:100%; margin:0;
-        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    :root { --plyr-color-main:#f97316; --plyr-video-control-background-hover:#ea580c; }
-    .card { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
-    .glow { box-shadow:0 0 24px rgba(249,115,22,.45); }
-    .btn-main { background:linear-gradient(135deg,#f97316,#ef4444); box-shadow:0 0 18px rgba(249,115,22,.5); }
-    .btn-main:active { transform:scale(.97); }
-    .screen { display:none; }
-    .screen.active { display:flex; }
+    html, body { 
+        background-color: #0b0f19; 
+        color: #f8fafc; 
+        height: 100%; 
+        margin: 0; 
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        overflow-x: hidden;
+    }
+    .app-card {
+        background: #131b2e;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .bottom-nav {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-btn.active { color: #38bdf8; }
+    .primary-gradient {
+        background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+    }
+    :root {
+        --plyr-color-main: #0ea5e9;
+        --plyr-video-control-background-hover: #0284c7;
+    }
 </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen pb-20 select-none">
 
-<!-- ================= HEADER ================= -->
-<header class="flex items-center justify-center gap-2 py-3 border-b border-white/5">
-    <div class="w-7 h-7 rounded-lg btn-main flex items-center justify-center">
-        <svg class="w-4 h-4 text-white translate-x-px" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+<!-- TOP APP BAR -->
+<header class="sticky top-0 z-30 bg-[#0b0f19]/90 backdrop-blur-md border-b border-white/5 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+        <div id="user-avatar" class="w-9 h-9 rounded-full primary-gradient flex items-center justify-center font-bold text-sm shadow-md">
+            NX
+        </div>
+        <div>
+            <div class="flex items-center gap-1.5">
+                <h1 id="user-name" class="text-xs font-bold text-white leading-none">Nexa Workspace</h1>
+                <span class="text-[9px] bg-sky-500/20 text-sky-400 border border-sky-500/30 px-1.5 py-0.5 rounded font-semibold">CLOUD</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">High-Speed Video & PDF Engine</p>
+        </div>
     </div>
-    <span class="text-sm font-bold tracking-wide">Nexa Player</span>
+
+    <button id="top-reward-btn" class="app-card hover:border-sky-500/40 active:scale-95 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+        <span class="text-xs">⚡</span>
+        <span id="points-display" class="text-xs font-extrabold text-amber-400">100</span>
+        <span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-bold">+Earn</span>
+    </button>
 </header>
 
-<main class="flex-1 flex flex-col items-center justify-center px-5 py-6">
+<!-- MAIN CONTENT -->
+<main class="flex-1 w-full max-w-xl mx-auto px-4 pt-4">
 
-    <!-- ================= SCREEN 1: START ================= -->
-    <section id="screen-start" class="screen active w-full max-w-sm flex-col items-center gap-5 text-center">
-        <div class="w-24 h-24 rounded-3xl btn-main glow flex items-center justify-center text-5xl" id="type-icon">🎬</div>
-        <div class="w-full">
-            <h1 id="file-title" class="text-base font-bold break-words"></h1>
-            <p id="file-meta" class="text-xs text-gray-400 mt-1"></p>
+    <!-- TAB 1: STREAM RECEIVER -->
+    <section id="tab-stream" class="tab-view flex flex-col gap-4">
+        <div class="app-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">
+                    Your File
+                </span>
+                <span class="text-[10px] text-emerald-400 font-semibold">● Ready</span>
+            </div>
+
+            <h2 id="file-title-display" class="text-base font-bold text-white break-words mb-1">
+                Ready to Stream
+            </h2>
+            <p class="text-[11px] text-slate-400 mb-4">
+                Tap Play to open your video or PDF. A short ad plays first.
+            </p>
+
+            <!-- Link ab user ko dikhta nahi; JS isi hidden input se link padhta hai -->
+            <input id="media-url-input" type="hidden" />
+            <button id="play-btn"
+                class="primary-gradient hover:opacity-95 active:scale-95 text-white font-bold text-base w-full py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg mb-3">
+                <span>▶</span>
+                <span>Play</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/5">
+                <label class="app-card hover:bg-white/5 cursor-pointer rounded-xl py-2 px-3 flex items-center justify-center gap-1.5 text-xs text-slate-200 font-medium">
+                    <span>📂</span>
+                    <span>Local Device File</span>
+                    <input id="local-file-input" type="file" accept="video/*,application/pdf" class="hidden" />
+                </label>
+                <button id="bookmark-current-btn" class="app-card hover:bg-white/5 rounded-xl py-2 px-3 flex items-center justify-center gap-1.5 text-xs text-slate-200 font-medium">
+                    <span>🔖</span>
+                    <span>Save Bookmark</span>
+                </button>
+            </div>
         </div>
-        <button id="start-btn" class="btn-main w-full py-4 rounded-2xl text-base font-bold">▶ Play</button>
-        <p class="text-[11px] text-gray-500">A short ad plays first, then your file opens.</p>
-    </section>
 
-    <!-- ================= SCREEN 2: LOADING AD ================= -->
-    <section id="screen-loading" class="screen w-full max-w-sm card rounded-2xl p-8 flex-col items-center gap-3">
-        <div class="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-sm text-gray-300">Loading ad…</p>
-    </section>
-
-    <!-- ================= SCREEN 3: AD CLOSED EARLY ================= -->
-    <section id="screen-retry" class="screen w-full max-w-sm card rounded-2xl p-6 flex-col items-center gap-4 text-center">
-        <div class="text-4xl">⏳</div>
-        <p class="text-sm text-gray-200">Please watch the full ad to open your file.</p>
-        <button id="retry-btn" class="btn-main w-full py-3 rounded-xl font-bold">Watch ad again</button>
-    </section>
-
-    <!-- ================= SCREEN 4: ERROR ================= -->
-    <section id="screen-error" class="screen w-full max-w-sm card rounded-2xl p-6 flex-col items-center gap-3 text-center border border-red-500/30">
-        <div class="text-4xl">⚠️</div>
-        <p id="error-text" class="text-sm text-red-300"></p>
-    </section>
-
-    <!-- ================= SCREEN 5: PLAYER / VIEWER ================= -->
-    <section id="screen-player" class="screen w-full max-w-2xl flex-col items-center gap-3">
-        <p id="playing-title" class="text-xs text-gray-400 truncate max-w-full"></p>
-
-        <!-- video -->
-        <video id="video-player" class="hidden w-full rounded-xl bg-black" controls playsinline></video>
-        <div id="quality-selector" class="hidden flex flex-wrap gap-2 justify-center"></div>
-
-        <!-- pdf -->
-        <iframe id="pdf-frame" class="hidden w-full rounded-xl bg-white" style="height:75vh;border:0"></iframe>
-
-        <!-- fallback buttons (pdf / other files) -->
-        <div id="file-actions" class="hidden w-full max-w-sm flex flex-col gap-2">
-            <button id="open-browser-btn" class="card w-full py-3 rounded-xl text-sm font-semibold">🌐 Open in browser</button>
+        <!-- Speed Preset -->
+        <div class="app-card rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-200">🎛️ Default Playback Speed</span>
+                <span id="active-preset-label" class="text-[10px] text-sky-400 font-semibold">1.0x · Normal</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+                <button data-speed="1" class="speed-preset-btn bg-sky-600 text-white text-[11px] font-bold py-1.5 rounded-lg">1.0x</button>
+                <button data-speed="1.25" class="speed-preset-btn bg-[#0b0f19] text-slate-300 text-[11px] font-semibold py-1.5 rounded-lg">1.25x</button>
+                <button data-speed="1.5" class="speed-preset-btn bg-[#0b0f19] text-slate-300 text-[11px] font-semibold py-1.5 rounded-lg">1.5x</button>
+                <button data-speed="2" class="speed-preset-btn bg-[#0b0f19] text-slate-300 text-[11px] font-semibold py-1.5 rounded-lg">2.0x ⚡</button>
+            </div>
         </div>
+
+        <!-- Recent History -->
+        <div class="app-card rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-200">🕒 Recent Sessions</span>
+                <button id="clear-history-btn" class="text-[10px] text-rose-400">Clear</button>
+            </div>
+            <div id="history-list" class="flex flex-col gap-2 text-xs text-slate-400"></div>
+        </div>
+    </section>
+
+    <!-- TAB 2: EXPLORE DEMO CHANNELS -->
+    <section id="tab-explore" class="tab-view hidden flex flex-col gap-3">
+        <h2 class="text-base font-bold text-white">🎬 Free Demo Streams</h2>
+        <div class="app-card rounded-2xl p-3 flex items-center justify-between">
+            <div>
+                <h3 class="text-xs font-bold text-white">🔥 Blaze HD Demo Stream</h3>
+                <p class="text-[11px] text-slate-400">MP4 · Instant Test Video</p>
+            </div>
+            <button data-sample="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" data-title="Blaze HD Demo.mp4"
+                class="sample-btn primary-gradient text-white text-xs font-bold px-4 py-2 rounded-xl">▶ Play</button>
+        </div>
+        <div class="app-card rounded-2xl p-3 flex items-center justify-between">
+            <div>
+                <h3 class="text-xs font-bold text-white">🏔️ Alpine Nature 4K</h3>
+                <p class="text-[11px] text-slate-400">MP4 · 60fps Test Video</p>
+            </div>
+            <button data-sample="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" data-title="Alpine Nature.mp4"
+                class="sample-btn primary-gradient text-white text-xs font-bold px-4 py-2 rounded-xl">▶ Play</button>
+        </div>
+    </section>
+
+    <!-- TAB 3: TOOLS -->
+    <section id="tab-tools" class="tab-view hidden flex flex-col gap-4">
+        <div class="app-card rounded-2xl p-4 flex flex-col gap-2.5">
+            <h3 class="text-xs font-bold text-purple-400">📊 Data Usage Calculator</h3>
+            <div class="grid grid-cols-2 gap-2">
+                <select id="calc-res" class="w-full bg-[#0b0f19] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+                    <option value="3">480p (~3 Mbps)</option>
+                    <option value="6" selected>720p (~6 Mbps)</option>
+                    <option value="10">1080p (~10 Mbps)</option>
+                </select>
+                <input id="calc-mins" type="number" value="45" class="w-full bg-[#0b0f19] border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <button id="run-calc-btn" class="bg-purple-600 text-white text-xs font-bold py-2 rounded-xl">Calculate</button>
+            <p id="calc-output" class="text-xs text-center font-bold text-emerald-400">Estimated Usage: ~2.03 GB</p>
+        </div>
+    </section>
+
+    <!-- TAB 4: LIBRARY -->
+    <section id="tab-library" class="tab-view hidden flex flex-col gap-4">
+        <div class="app-card rounded-2xl p-3.5">
+            <h3 class="text-xs font-bold text-slate-200 mb-2">🔖 Saved Bookmarks</h3>
+            <div id="bookmarks-list" class="flex flex-col gap-2 text-xs text-slate-400"></div>
+        </div>
+    </section>
+
+    <!-- LOADING OVERLAY -->
+    <section id="step-loading" class="hidden my-12 app-card rounded-2xl p-6 flex flex-col items-center gap-3">
+        <div class="w-10 h-10 border-4 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-slate-200 text-xs font-semibold">Loading ad & preparing stream...</p>
+    </section>
+
+    <!-- VIDEO PLAYER VIEW -->
+    <section id="step-player" class="hidden flex flex-col gap-3 pb-4">
+        <div class="flex items-center justify-between">
+            <button id="back-home-btn" class="app-card text-xs font-semibold text-slate-200 px-3 py-1.5 rounded-xl">← Back</button>
+            <span id="playing-title" class="text-xs text-slate-400 truncate max-w-[200px]"></span>
+        </div>
+
+        <video id="video-player" class="w-full rounded-xl bg-black" controls playsinline></video>
     </section>
 </main>
 
-<p class="text-center text-[10px] text-gray-600 pb-3">POWERED BY NEXA ENGINE</p>
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 h-16 flex items-center justify-around px-2">
+    <button data-target="tab-stream" class="nav-btn active flex flex-col items-center gap-1 text-slate-400 w-16 py-1">
+        <span class="text-sm">▶️</span><span class="text-[10px] font-semibold">Stream</span>
+    </button>
+    <button data-target="tab-explore" class="nav-btn flex flex-col items-center gap-1 text-slate-400 w-16 py-1">
+        <span class="text-sm">🎬</span><span class="text-[10px] font-semibold">Explore</span>
+    </button>
+    <button data-target="tab-tools" class="nav-btn flex flex-col items-center gap-1 text-slate-400 w-16 py-1">
+        <span class="text-sm">🧰</span><span class="text-[10px] font-semibold">Tools</span>
+    </button>
+    <button data-target="tab-library" class="nav-btn flex flex-col items-center gap-1 text-slate-400 w-16 py-1">
+        <span class="text-sm">📁</span><span class="text-[10px] font-semibold">Library</span>
+    </button>
+</nav>
 
 <script>
     const tg = window.Telegram.WebApp;
-    tg.ready();
     tg.expand();
-    try { tg.setHeaderColor('#0c0807'); tg.setBackgroundColor('#0c0807'); } catch (e) {}
+    tg.ready();
 
-    // ============ AdsGram ============
-    // Block ID: AdsGram dashboard se. Rewarded block ho to sirf number ("53904"),
-    // interstitial block ho to "int-53904" jaisa format hota hai.
+    const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (tgUser && tgUser.first_name) {
+        document.getElementById('user-name').textContent = tgUser.first_name;
+        document.getElementById('user-avatar').textContent = tgUser.first_name.slice(0, 2).toUpperCase();
+    }
+
+    let userPoints = parseInt(localStorage.getItem('nexa_pts') || '100', 10);
+    function updatePoints(add = 0) {
+        userPoints += add;
+        localStorage.setItem('nexa_pts', String(userPoints));
+        document.getElementById('points-display').textContent = userPoints;
+    }
+    updatePoints(0);
+
     const ADSGRAM_BLOCK_ID = "53904";
+    let AdController = null;
+    if (window.Adsgram) {
+        try { AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }); } catch (e) {}
+    }
 
-    // ============ Ad order ============
-    // Pehla network chalta hai; agar usme ad na mile (ya error aaye) to agla try hota hai;
-    // dono me ad na mile tab hi file seedha khulti hai.
-    // AdsGram approve hone tak bhi ye order theek hai: AdsGram me ad nahi mila to Monetag chalega.
+    const params = new URLSearchParams(window.location.search);
+    const DEFAULT_WORKING_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+    const rawStream = params.get('stream') || '';
+    const botStreamUrl = (!rawStream || rawStream.includes('None')) ? DEFAULT_WORKING_VIDEO : rawStream;
+    const rawType = (params.get('type') || '').toLowerCase();
+    const rawName = params.get('name') || '';
+    const fileName = (!rawName || rawName === 'None') ? 'Cloud Media Stream.mp4' : rawName;
+
+    const urlInput = document.getElementById('media-url-input');
+    const fileTitleDisplay = document.getElementById('file-title-display');
+    let defaultSpeed = 1;
+
+    urlInput.value = botStreamUrl;
+    fileTitleDisplay.textContent = fileName;
+
+    function checkIfPdf(url, name) {
+        return rawType === 'pdf' || (name && name.toLowerCase().endsWith('.pdf')) || (url && url.toLowerCase().includes('.pdf'));
+    }
+
+    const allTabs = document.querySelectorAll('.tab-view');
+    const stepLoading = document.getElementById('step-loading');
+    const stepPlayer = document.getElementById('step-player');
+
+    function switchTab(targetId) {
+        allTabs.forEach(t => t.classList.add('hidden'));
+        stepLoading.classList.add('hidden');
+        stepPlayer.classList.add('hidden');
+        document.getElementById(targetId).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.target === targetId);
+        });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const v = document.getElementById('video-player');
+            if (v) v.pause();
+            switchTab(btn.dataset.target);
+        });
+    });
+
+    function saveItem(key, title, url) {
+        try {
+            let list = JSON.parse(localStorage.getItem(key) || '[]');
+            list = list.filter(i => i.url !== url);
+            list.unshift({ title: title || 'Media Stream', url });
+            localStorage.setItem(key, JSON.stringify(list.slice(0, 5)));
+            renderLists();
+        } catch (e) {}
+    }
+
+    function renderLists() {
+        ['nexa_history', 'nexa_bookmarks'].forEach(key => {
+            const container = document.getElementById(key === 'nexa_history' ? 'history-list' : 'bookmarks-list');
+            const list = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!list.length) {
+                container.innerHTML = `<p class="text-[11px] text-slate-500">No items yet.</p>`;
+                return;
+            }
+            container.innerHTML = '';
+            list.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'bg-[#0b0f19] border border-white/5 rounded-xl p-2 px-3 flex items-center justify-between';
+                row.innerHTML = `<span class="truncate max-w-[210px] text-slate-200">${item.title}</span><button class="text-sky-400 font-bold text-[11px]">▶ Open</button>`;
+                row.querySelector('button').onclick = () => {
+                    urlInput.value = item.url;
+                    startStream(item.url, item.title);
+                };
+                container.appendChild(row);
+            });
+        });
+    }
+    renderLists();
+
+    document.getElementById('clear-history-btn').onclick = () => {
+        localStorage.removeItem('nexa_history');
+        renderLists();
+    };
+
+    document.getElementById('bookmark-current-btn').onclick = () => {
+        const u = urlInput.value.trim();
+        if (!u) return;
+        saveItem('nexa_bookmarks', fileName, u);
+    };
+
+    document.getElementById('local-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const localUrl = URL.createObjectURL(file);
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            window.location.href = `pdf.html?stream=${encodeURIComponent(localUrl)}&name=${encodeURIComponent(file.name)}`;
+        } else {
+            openPlayerDirect(localUrl, file.name);
+        }
+    });
+
+    document.querySelectorAll('.speed-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            defaultSpeed = parseFloat(btn.dataset.speed);
+            document.getElementById('active-preset-label').textContent = `${defaultSpeed}x · Active`;
+            document.querySelectorAll('.speed-preset-btn').forEach(b => b.className = 'speed-preset-btn bg-[#0b0f19] text-slate-300 text-[11px] font-semibold py-1.5 rounded-lg');
+            btn.className = 'speed-preset-btn bg-sky-600 text-white text-[11px] font-bold py-1.5 rounded-lg';
+        });
+    });
+
+    document.getElementById('run-calc-btn').onclick = () => {
+        const mbps = parseFloat(document.getElementById('calc-res').value);
+        const mins = parseFloat(document.getElementById('calc-mins').value) || 1;
+        const totalMB = (mbps * 60 * mins) / 8;
+        document.getElementById('calc-output').textContent = `Estimated Usage: ~${(totalMB / 1024).toFixed(2)} GB`;
+    };
+
+    let plyrInstance = null;
+
+    function openPlayerDirect(activeUrl, titleText) {
+        if (checkIfPdf(activeUrl, titleText)) {
+            window.location.href = `pdf.html?stream=${encodeURIComponent(activeUrl)}&name=${encodeURIComponent(titleText)}`;
+            return;
+        }
+
+        saveItem('nexa_history', titleText, activeUrl);
+        allTabs.forEach(t => t.classList.add('hidden'));
+        stepLoading.classList.add('hidden');
+        stepPlayer.classList.remove('hidden');
+
+        document.getElementById('playing-title').textContent = titleText;
+
+        const v = document.getElementById('video-player');
+        v.src = activeUrl;
+
+        if (!plyrInstance) {
+            plyrInstance = new Plyr(v, {
+                controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'],
+                settings: ['speed'],
+            });
+        }
+        v.playbackRate = defaultSpeed;
+        v.play().catch(() => {});
+    }
+
+    // Ad order: pehla network chalta hai; ad na mile to agla; dono me na mile to file seedha khulti hai.
     // Monetag ko pehle chalana ho to likho: ["monetag", "adsgram"]
     const AD_ORDER = ["adsgram", "monetag"];
 
-    // ============ URL params (bot se aate hain) ============
-    const params = new URLSearchParams(window.location.search);
-    const clean = v => (!v || v === 'None' || v === 'null') ? '' : v;
-
-    const streamUrl = clean(params.get('stream'));
-    const rawType   = clean(params.get('type')).toLowerCase();
-    const fileName  = clean(params.get('name')) || 'Your file';
-
-    // Multi-quality (optional): "480p|url1,720p|url2"
-    const qualityMap = {};
-    clean(params.get('qualities')).split(',').forEach(pair => {
-        const i = pair.indexOf('|');
-        if (i > 0 && i < pair.length - 1) qualityMap[pair.slice(0, i)] = pair.slice(i + 1);
-    });
-    const qualityLabels = Object.keys(qualityMap);
-    const hasMedia = !!streamUrl || qualityLabels.length > 0;
-    const mainUrl = streamUrl || qualityMap[qualityLabels[0]] || '';
-
-    const isPdf = rawType === 'pdf' || (!rawType && /\.pdf(\?|$)/i.test(fileName + ' ' + mainUrl));
-    const mediaType = isPdf ? 'pdf' : (rawType === 'other' ? 'other' : 'video');
-
-    // ============ Screens ============
-    function show(id) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-    }
-    function showError(msg) {
-        document.getElementById('error-text').textContent = msg;
-        show('screen-error');
-    }
-
-    // ============ Start screen ============
-    document.getElementById('file-title').textContent = fileName;
-    const meta = { video: ['🎬', 'Video', '▶ Play'], pdf: ['📄', 'PDF document', '📖 Read'], other: ['📦', 'File', '⬇ Open'] }[mediaType];
-    document.getElementById('type-icon').textContent = meta[0];
-    document.getElementById('file-meta').textContent = meta[1] + (qualityLabels.length > 1 ? ' · ' + qualityLabels.join(' / ') : '');
-    document.getElementById('start-btn').textContent = meta[2];
-
-    if (!hasMedia) {
-        showError('This link looks invalid or expired. Go back to the chat and tap the file link again.');
-    }
-
-    // ============ Ad (AdsGram) ============
-    let adController = null;
-    function getAdController() {
-        if (adController) return adController;
-        if (window.Adsgram) {
-            try { adController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }); }
-            catch (e) { console.error('AdsGram init failed', e); }
-        }
-        return adController;
-    }
-
-    // Har network ka result: 'done' (ad poora dekha) | 'skipped' (user ne beech me band kiya) | 'unavailable' (ad nahi mila / error)
+    // Result: 'done' (ad poora dekha) | 'skipped' (user ne beech me band kiya) | 'unavailable' (ad nahi mila / error)
     const AD_RUNNERS = {
         adsgram() {
-            const ctrl = getAdController();
-            if (!ctrl) return Promise.resolve('unavailable');
-            return ctrl.show()
+            if (!AdController && window.Adsgram) {
+                try { AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }); } catch (e) {}
+            }
+            if (!AdController) return Promise.resolve('unavailable');
+            return AdController.show()
                 .then(() => 'done')
                 .catch(res => (res && res.error) ? 'unavailable' : 'skipped');
         },
         monetag() {
             if (typeof show_11850665 !== 'function') return Promise.resolve('unavailable');
-            return show_11850665()
-                .then(() => 'done')
-                .catch(() => 'unavailable');   // Monetag skip aur error me farak nahi batata
+            return show_11850665().then(() => 'done').catch(() => 'unavailable');
         }
     };
 
     let adBusy = false;
-    async function startFlow() {
-        if (!hasMedia || adBusy) return;
+    async function startStream(activeUrl, titleText) {
+        if (adBusy) return;
         adBusy = true;
-        show('screen-loading');
+        allTabs.forEach(t => t.classList.add('hidden'));
+        stepLoading.classList.remove('hidden');
 
         for (const network of AD_ORDER) {
             const result = await AD_RUNNERS[network]();
-            if (result === 'done') { adBusy = false; return openContent(); }
-            if (result === 'skipped') { adBusy = false; return show('screen-retry'); }
-            // 'unavailable' -> agla network try karo
-        }
-        adBusy = false;
-        openContent();   // koi ad nahi mila: user ko mat rokein
-    }
-
-    // ============ Player ============
-    let plyrInstance = null;
-
-    function switchQuality(label) {
-        const url = qualityMap[label];
-        if (!url) return;
-        const v = document.getElementById('video-player');
-        const resumeAt = v.currentTime || 0;
-        const wasPlaying = !v.paused;
-        v.src = url;
-        v.load();
-        v.addEventListener('loadedmetadata', function onMeta() {
-            v.removeEventListener('loadedmetadata', onMeta);
-            if (resumeAt > 0) v.currentTime = resumeAt;
-            if (wasPlaying) v.play().catch(() => {});
-        });
-        document.querySelectorAll('#quality-selector button').forEach(b => {
-            const active = b.dataset.label === label;
-            b.classList.toggle('btn-main', active);
-            b.classList.toggle('card', !active);
-        });
-    }
-
-    function openContent() {
-        document.getElementById('playing-title').textContent = fileName;
-        show('screen-player');
-
-        if (mediaType === 'video') {
-            const v = document.getElementById('video-player');
-            v.classList.remove('hidden');
-            v.src = mainUrl;
-            plyrInstance = new Plyr(v, {
-                controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'],
-                settings: ['speed']
-            });
-            if (qualityLabels.length > 1) {
-                const box = document.getElementById('quality-selector');
-                box.classList.remove('hidden');
-                qualityLabels.forEach(label => {
-                    const b = document.createElement('button');
-                    b.textContent = label;
-                    b.dataset.label = label;
-                    b.className = 'card text-xs font-semibold px-3 py-1.5 rounded-lg';
-                    b.addEventListener('click', () => switchQuality(label));
-                    box.appendChild(b);
-                });
-                switchQuality(qualityLabels[0]);
-            }
-            v.play().catch(() => {});   // autoplay block ho to user khud play dabayega
-        } else if (mediaType === 'pdf') {
-            const f = document.getElementById('pdf-frame');
-            f.classList.remove('hidden');
-            f.src = mainUrl;
-            document.getElementById('file-actions').classList.remove('hidden');
-        } else {
-            document.getElementById('file-actions').classList.remove('hidden');
-        }
-    }
-
-    document.getElementById('open-browser-btn').addEventListener('click', () => {
-        try { tg.openLink(mainUrl); } catch (e) { window.open(mainUrl, '_blank'); }
-    });
-
-    document.getElementById('start-btn').addEventListener('click', startFlow);
-    document.getElementById('retry-btn').addEventListener('click', startFlow);
-</script>
-</body>
-</html>
+            if (result === 'done') { adBusy = false; return openPlayerDirect(activeUrl, titleText); }
+            if (result === 'skipped') {
+                adBusy = false;
+                switchTab('tab-stream');
+                const msg = 'Please watch the full ad to open your file.';
+                try { tg.showAlert(msg); } catch (e) { alert(msg); }
+                return
